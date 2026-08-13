@@ -1,0 +1,321 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050103">
+<meta name="description" content="CONTEXT x DRIFT - every agent individually fine.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CONTEXT x DRIFT / ARGONA">
+<meta property="og:description" content="72 agents. 720 channels. Every agent individually fine.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%23e2202f' stroke-width='2'/></svg>">
+<title>CONTEXT × DRIFT — ARGONA</title>
+<style>
+  :root{
+    --bg:#050103;
+    --red:#e2202f;
+    --red-hi:#ff6b6b;
+    --red-dim:rgba(200,60,66,.55);
+    --red-faint:rgba(180,50,56,.32);
+    --mono:"SF Mono",ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#000;overflow:hidden}
+  #stage{position:fixed;inset:0;background:var(--bg);font-family:var(--mono);color:var(--red-dim)}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  .ui{position:absolute;pointer-events:none;letter-spacing:.14em;text-transform:uppercase}
+
+  /* ---- top / bottom rails ---- */
+  #topbar,#botbar{left:0;right:0;height:22px;display:flex;align-items:center;
+    justify-content:space-between;padding:0 18px;font-size:9px;color:rgba(200,70,76,.7)}
+  #topbar{top:0;border-bottom:1px solid rgba(160,40,46,.22)}
+  #botbar{bottom:0;border-top:1px solid rgba(160,40,46,.22)}
+  #botbar .mid{color:rgba(190,70,76,.5)}
+
+  /* ---- corner blocks ---- */
+  .block{font-size:8px;line-height:1.65;color:var(--red-faint)}
+  .block b{display:block;color:rgba(215,80,86,.75);font-weight:400;letter-spacing:.2em;margin-bottom:3px}
+  #fleet{top:40px;left:44px}
+  #channels{top:40px;right:44px;text-align:right}
+  #domain{bottom:52px;right:44px;text-align:right}
+
+  /* ---- log ---- */
+  #log{bottom:52px;left:44px;font-size:8px;line-height:1.85;
+       color:var(--red-faint);text-transform:none;letter-spacing:.06em;white-space:pre}
+  #log .k{color:rgba(210,75,80,.7)}
+  #log .hi{color:var(--red-hi)}
+
+  /* ---- phase chip ---- */
+  #phase{bottom:28px;left:44px;font-size:8px;padding:3px 9px;
+    border:1px solid rgba(170,45,50,.35);color:rgba(220,85,90,.8)}
+
+  /* ---- wordmark ---- */
+  #mark{bottom:96px;left:0;right:0;text-align:center;font-size:15px;
+    letter-spacing:1.1em;color:rgba(190,80,86,.5);text-indent:1.1em}
+
+  #scan{position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+  @media (max-width:640px){
+    #fleet,#log,#phase{left:16px} #channels,#domain{right:16px}
+    #fleet,#channels{top:32px} #log,#domain{bottom:46px} #phase{bottom:26px}
+    #mark{bottom:86px;font-size:12px}
+    #topbar,#botbar{font-size:7px;padding:0 10px}
+    #botbar .mid{display:none}
+  }
+  #vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+</style>
+
+<div id="stage">
+  <canvas id="net"></canvas>
+  <canvas id="ui"></canvas>
+
+  <div class="ui" id="topbar"><span>CONTEXT × DRIFT</span><span id="tright">SSVP V1 · CDS LIVE · 720 CHANNELS</span></div>
+
+  <div class="ui block" id="fleet"><b>FLEET</b><span id="fleetA">72 agents</span><br><span id="fleetB">1 wrong</span></div>
+  <div class="ui block" id="channels"><b>CHANNELS</b><span id="chA">720 live</span><br><span id="chB">0% cut</span></div>
+  <div class="ui block" id="domain"><b>DOMAIN</b>travel planning · 8 scenarios<br>claude haiku · n=30 per case</div>
+
+  <div class="ui" id="log"></div>
+  <div class="ui" id="phase">[ EXCHANGING SUMMARIES ]</div>
+  <div class="ui" id="mark">ARGONA</div>
+
+  <div class="ui" id="botbar">
+    <span id="bl">HALLUCINATION RATE 0.492</span>
+    <span class="mid">EVERY AGENT INDIVIDUALLY FINE</span>
+    <span id="br">[F 0235]</span>
+  </div>
+
+  <div id="scan"></div><div id="vig"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const net = document.getElementById('net'), nctx = net.getContext('2d');
+const uic = document.getElementById('ui'),  uctx = uic.getContext('2d');
+
+let W = 0, H = 0, CX = 0, CY = 0, R = 0, DPR = 1;
+
+/* ------------------------------------------------------------------ model */
+const N = 72;                                   // agents on the rim
+const KINDS = ['sync','spec','plan','test','lint','eval','drift','merge','read','src'];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[(Math.random() * a.length) | 0];
+
+const nodes = [], edges = [];
+
+for (let i = 0; i < N; i++) {
+  const th = (i / N) * Math.PI * 2 - Math.PI / 2;
+  const r = Math.random();
+  nodes.push({
+    i, th,
+    label: pick(KINDS) + '/' + String(i).padStart(2, '0'),
+    state: r > .985 ? 'STALE' : r > .95 ? 'DRIFT' : 'SYNC',
+    hub:   Math.random() > .88,                 // ringed hub node
+    seed:  Math.random() * 100
+  });
+}
+
+// dense chord field — weighted so hubs collect more traffic
+for (let k = 0; k < 2600; k++) {
+  let a = (Math.random() * N) | 0, b = (Math.random() * N) | 0;
+  if (Math.random() > .55) { const h = nodes.filter(n => n.hub); if (h.length) a = pick(h).i; }
+  if (a === b) { k--; continue; }
+  edges.push({
+    a, b,
+    bow:   Math.pow(Math.random(), 1.6) * .78,  // 0 = through centre, 1 = hugs rim
+    jx:    rnd(-.14, .14), jy: rnd(-.14, .14),
+    w:     Math.pow(Math.random(), 2.2),
+    ph:    Math.random() * Math.PI * 2,
+    sp:    rnd(.4, 1.9)
+  });
+}
+
+const packets = Array.from({ length: 46 }, () => ({
+  e: (Math.random() * edges.length) | 0, t: Math.random(), v: rnd(.004, .014)
+}));
+
+const P = (n, rad) => [CX + Math.cos(n.th) * rad, CY + Math.sin(n.th) * rad];
+
+/* ------------------------------------------------------------------ layout */
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  for (const c of [net, uic]) { c.width = W * DPR; c.height = H * DPR; }
+  nctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  uctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  CX = W / 2;
+  CY = H * .455;
+  R  = Math.min(W * .30, H * .355);
+  nctx.fillStyle = '#050103'; nctx.fillRect(0, 0, W, H);
+}
+addEventListener('resize', resize); resize();
+
+/* ------------------------------------------------------------------ render */
+let frame = 235, t = 0, score = 0.492;
+
+function drawNetwork() {
+  // trail decay — the web is *accumulated*, not drawn whole each frame
+  nctx.globalCompositeOperation = 'source-over';
+  nctx.fillStyle = 'rgba(5,1,3,0.075)';
+  nctx.fillRect(0, 0, W, H);
+
+  nctx.globalCompositeOperation = 'lighter';
+  nctx.lineWidth = 0.6;
+
+  const batch = 300;
+  for (let n = 0; n < batch; n++) {
+    const e  = edges[(Math.random() * edges.length) | 0];
+    const A  = nodes[e.a], B = nodes[e.b];
+    const [ax, ay] = P(A, R), [bx, by] = P(B, R);
+    const mx = (ax + bx) / 2 - CX, my = (ay + by) / 2 - CY;
+    const cx = CX + (mx + e.jx * R) * e.bow, cy = CY + (my + e.jy * R) * e.bow;
+
+    const puls = .5 + .5 * Math.sin(t * e.sp + e.ph);
+    const a = (.035 + e.w * .13) * (.45 + puls * .75);
+
+    nctx.strokeStyle = 'rgba(226,32,48,' + a.toFixed(3) + ')';
+    nctx.beginPath();
+    nctx.moveTo(ax, ay);
+    nctx.quadraticCurveTo(cx, cy, bx, by);
+    nctx.stroke();
+  }
+
+  // travelling belief packets
+  for (const p of packets) {
+    const e = edges[p.e], A = nodes[e.a], B = nodes[e.b];
+    const [ax, ay] = P(A, R), [bx, by] = P(B, R);
+    const mx = (ax + bx) / 2 - CX, my = (ay + by) / 2 - CY;
+    const cx = CX + (mx + e.jx * R) * e.bow, cy = CY + (my + e.jy * R) * e.bow;
+    const u = p.t, iu = 1 - u;
+    const x = iu * iu * ax + 2 * iu * u * cx + u * u * bx;
+    const y = iu * iu * ay + 2 * iu * u * cy + u * u * by;
+
+    const g = nctx.createRadialGradient(x, y, 0, x, y, 7);
+    g.addColorStop(0, 'rgba(255,150,150,.85)');
+    g.addColorStop(1, 'rgba(226,32,48,0)');
+    nctx.fillStyle = g;
+    nctx.beginPath(); nctx.arc(x, y, 7, 0, 7); nctx.fill();
+
+    p.t += p.v;
+    if (p.t > 1) { p.t = 0; p.e = (Math.random() * edges.length) | 0; p.v = rnd(.004, .014); }
+  }
+  nctx.globalCompositeOperation = 'source-over';
+}
+
+function drawUI() {
+  uctx.clearRect(0, 0, W, H);
+
+  // rim
+  uctx.strokeStyle = 'rgba(190,50,58,.28)';
+  uctx.lineWidth = 1;
+  uctx.beginPath(); uctx.arc(CX, CY, R * 1.012, 0, 7); uctx.stroke();
+
+  const fs = Math.max(5.2, R * .0175);
+  uctx.font = fs + 'px ' + getComputedStyle(document.body).fontFamily.replace(/^/, '') || 'monospace';
+  uctx.font = fs + 'px ui-monospace, Menlo, Consolas, monospace';
+
+  for (const n of nodes) {
+    const flick = .55 + .45 * Math.sin(t * 1.6 + n.seed);
+    const [x, y]   = P(n, R);
+    const [x2, y2] = P(n, R * 1.055);
+
+    // spoke
+    uctx.strokeStyle = 'rgba(210,60,66,' + (.18 + flick * .3).toFixed(3) + ')';
+    uctx.beginPath(); uctx.moveTo(x, y); uctx.lineTo(x2, y2); uctx.stroke();
+
+    // node dot
+    const bright = n.state !== 'SYNC';
+    uctx.fillStyle = bright
+      ? 'rgba(255,120,120,' + (.7 + flick * .3).toFixed(2) + ')'
+      : 'rgba(230,60,70,' + (.45 + flick * .45).toFixed(2) + ')';
+    uctx.beginPath(); uctx.arc(x, y, bright ? 2.6 : 1.9, 0, 7); uctx.fill();
+
+    if (n.hub) {                                   // ringed hub
+      uctx.strokeStyle = 'rgba(255,110,110,' + (.25 + flick * .35).toFixed(2) + ')';
+      uctx.beginPath(); uctx.arc(x, y, 5.2, 0, 7); uctx.stroke();
+    }
+
+    // radial label
+    const left = Math.cos(n.th) < 0;
+    uctx.save();
+    uctx.translate(...P(n, R * 1.075));
+    uctx.rotate(n.th + (left ? Math.PI : 0));
+    uctx.textAlign = left ? 'right' : 'left';
+    uctx.textBaseline = 'middle';
+    uctx.fillStyle = bright
+      ? 'rgba(255,120,120,.92)'
+      : 'rgba(198,62,70,' + (.3 + flick * .28).toFixed(2) + ')';
+    uctx.fillText(n.label + ' ' + n.state, 0, 0);
+    uctx.restore();
+  }
+
+  // centre readout
+  uctx.textAlign = 'center'; uctx.textBaseline = 'alphabetic';
+  uctx.fillStyle = 'rgba(205,80,86,.72)';
+  uctx.font = Math.max(6, R * .026) + 'px ui-monospace, Menlo, monospace';
+  uctx.fillText('C O N T E X T   D I V E R G E N C E   S C O R E', CX, CY - R * .055);
+
+  uctx.fillStyle = 'rgba(255,86,92,.95)';
+  uctx.font = Math.max(20, R * .115) + 'px ui-monospace, Menlo, monospace';
+  uctx.fillText(score.toFixed(3), CX, CY + R * .06);
+
+  uctx.fillStyle = 'rgba(190,60,66,.4)';
+  uctx.font = Math.max(5.5, R * .019) + 'px ui-monospace, Menlo, monospace';
+  uctx.fillText('# bits  awaiting  reconcile', CX, CY + R * .105);
+}
+
+/* ------------------------------------------------------------------ chrome */
+const PHASES = ['EXCHANGING SUMMARIES', 'PROPAGATING BELIEF', 'RECONCILING STATE',
+                'MEASURING DIVERGENCE', 'SEALING CONSENSUS'];
+const pad = (s, n) => (s + ' ' + '.'.repeat(60)).slice(0, n);
+
+function logLine() {
+  const a = pick(nodes).label, b = pick(nodes).label;
+  const v = Math.random();
+  if (v < .2)  return '<span class="k">link</span>    ' + pad('opening selective channels', 32) + ' ' + (180 + ((Math.random() * 80) | 0));
+  if (v < .45) return '<span class="k">cds</span>     ' + pad(a + ' <-> ' + b, 32) + ' ' + rnd(.02, .34).toFixed(2);
+  if (v < .6)  return '<span class="k">traffic</span> ' + pad('summaries ' + (150 + ((Math.random() * 120) | 0)) + 'b avg', 32) + ' ok';
+  if (v < .78) return '<span class="k">bcast</span>   ' + pad(a + ' → ' + (40 + ((Math.random() * 40) | 0)) + ' peers', 32) + ' accepted';
+  if (v < .88) return '<span class="k">warn</span>    unverified belief propagated';
+  return '<span class="k">cds</span>     ' + pad(a + ' <-> ' + b, 32) + ' <span class="hi">' + rnd(.6, .93).toFixed(2) + ' HIGH</span>';
+}
+
+const logEl = document.getElementById('log');
+let lines = Array.from({ length: 6 }, logLine);
+logEl.innerHTML = lines.join('<br>');
+
+/* ------------------------------------------------------------------- loop */
+function tick() {
+  t += 1 / 60;
+  frame++;
+
+  score += (0.492 - score) * .02 + rnd(-.004, .004);
+  if (Math.random() > .994) score += rnd(-.05, .05);
+  score = Math.min(.98, Math.max(.05, score));
+
+  drawNetwork();
+  drawUI();
+
+  if (frame % 4 === 0) {
+    document.getElementById('br').textContent = '[F ' + String(frame % 10000).padStart(4, '0') + ']';
+    document.getElementById('bl').textContent = 'HALLUCINATION RATE ' + score.toFixed(3);
+  }
+  if (frame % 26 === 0) {
+    lines.push(logLine()); if (lines.length > 6) lines.shift();
+    logEl.innerHTML = lines.join('<br>');
+  }
+  if (frame % 150 === 0) {
+    document.getElementById('phase').textContent = '[ ' + pick(PHASES) + ' ]';
+    const wrong = nodes.filter(n => n.state !== 'SYNC').length;
+    document.getElementById('fleetB').textContent = wrong + ' wrong';
+    document.getElementById('chB').textContent = ((score * 12) | 0) + '% cut';
+    // one node flips state
+    const n = pick(nodes);
+    n.state = Math.random() > .8 ? pick(['STALE', 'DRIFT']) : 'SYNC';
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+})();
+</script>
