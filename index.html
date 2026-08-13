@@ -51,6 +51,38 @@
   #mark{bottom:96px;left:0;right:0;text-align:center;font-size:15px;
     letter-spacing:1.1em;color:rgba(190,80,86,.5);text-indent:1.1em}
 
+  /* ---- legend ---- */
+  #legend{top:88px;left:44px;width:198px;font-size:7.5px;line-height:1.5;
+    color:var(--red-faint);text-transform:none;letter-spacing:.05em}
+  #legend b{display:block;color:rgba(215,80,86,.75);font-weight:400;
+    letter-spacing:.2em;margin-bottom:7px;text-transform:uppercase}
+  #legend div{display:flex;gap:7px;margin-bottom:5px}
+  #legend i{font-style:normal;color:rgba(235,90,96,.8);width:22px;flex:none;text-align:center}
+
+  /* ---- intro ---- */
+  #intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;
+    justify-content:center;background:rgba(4,0,2,.76);cursor:pointer;
+    transition:opacity 1s ease}
+  #intro.gone{opacity:0;pointer-events:none}
+  #card{max-width:432px;margin:0 24px;padding:26px 28px 20px;
+    border:1px solid rgba(170,45,50,.42);background:rgba(8,1,4,.88);
+    font-size:11px;line-height:1.95;color:rgba(212,148,150,.92);letter-spacing:.03em}
+  #card h1{font-size:11px;font-weight:400;letter-spacing:.42em;margin-bottom:15px;
+    color:rgba(255,90,96,.95);text-transform:uppercase}
+  #card p{margin-bottom:10px}
+  #card .em{color:rgba(255,112,118,.95)}
+  #card .go{margin-top:15px;padding-top:12px;border-top:1px solid rgba(170,45,50,.25);
+    font-size:8px;letter-spacing:.24em;color:rgba(210,80,86,.7);text-transform:uppercase}
+
+  /* ---- help chip ---- */
+  #help{bottom:26px;right:44px;font-size:8px;padding:3px 9px;cursor:pointer;
+    pointer-events:auto;border:1px solid rgba(170,45,50,.3);color:rgba(200,70,76,.6)}
+  #help:hover{color:rgba(255,110,116,.95);border-color:rgba(220,70,76,.6)}
+
+  @media (max-width:900px){ #legend{width:160px;font-size:7px} }
+  @media (max-width:640px){ #legend{left:16px;top:76px;width:132px} #help{right:16px}
+    #card{font-size:10px;padding:20px 20px 16px} }
+
   #scan{position:absolute;inset:0;pointer-events:none;
     background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
   @media (max-width:640px){
@@ -85,7 +117,46 @@
   </div>
 
   <div id="scan"></div><div id="vig"></div>
+
+  <div class="ui" id="legend">
+    <b>凡例</b>
+    <div><i>●</i><span>外周の点 ＝ エージェント1体（全72体）</span></div>
+    <div><i>─</i><span>赤い弦 ＝ 要約のやりとり</span></div>
+    <div><i>✦</i><span>走る光 ＝ 伝播中の信念</span></div>
+    <div><i>◎</i><span>白い輪 ＝ ハブ（情報が集中する個体）</span></div>
+    <div><i>▲</i><span>DRIFT / STALE ＝ 文脈がずれた個体</span></div>
+    <div><i>0.5</i><span>中央の数値 ＝ 文脈ダイバージェンス<br>0 ＝ 全員が一致 ／ 1 ＝ 全員がバラバラ</span></div>
+  </div>
+
+  <div class="ui" id="help">[ ? ]</div>
+
+  <div id="intro">
+    <div id="card">
+      <h1>Context × Drift</h1>
+      <p>72体のAIエージェントが、720本のチャンネルで互いに要約を渡し合っています。</p>
+      <p><span class="em">そのうち1体だけが、わずかに間違った前提を持っています。</span></p>
+      <p>誰も嘘はつきません。一人ひとりは最後まで正常に動きます。それでもその誤りは要約に乗り、群れ全体へ静かに広がっていきます。</p>
+      <p>中央の数値は、群れの文脈がどれだけ食い違っているか。<span class="em">0 なら全員が同じ現実を見ています。</span></p>
+      <div class="go">クリックで観測をはじめる</div>
+    </div>
+  </div>
 </div>
+
+<script>
+(function () {
+  var intro = document.getElementById('intro');
+  var help  = document.getElementById('help');
+  var timer = setTimeout(function () { intro.classList.add('gone'); }, 14000);
+  function hide() { clearTimeout(timer); intro.classList.add('gone'); }
+  function show() {
+    clearTimeout(timer);
+    intro.classList.remove('gone');
+    timer = setTimeout(function () { intro.classList.add('gone'); }, 14000);
+  }
+  intro.addEventListener('click', hide);
+  help.addEventListener('click', function (e) { e.stopPropagation(); show(); });
+})();
+</script>
 
 <script>
 (() => {
