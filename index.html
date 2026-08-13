@@ -131,7 +131,7 @@ for (let k = 0; k < 2600; k++) {
   });
 }
 
-const packets = Array.from({ length: 46 }, () => ({
+const packets = Array.from({ length: 16 }, () => ({
   e: (Math.random() * edges.length) | 0, t: Math.random(), v: rnd(.004, .014)
 }));
 
@@ -191,11 +191,11 @@ function drawNetwork() {
     const x = iu * iu * ax + 2 * iu * u * cx + u * u * bx;
     const y = iu * iu * ay + 2 * iu * u * cy + u * u * by;
 
-    const g = nctx.createRadialGradient(x, y, 0, x, y, 7);
-    g.addColorStop(0, 'rgba(255,150,150,.85)');
+    const g = nctx.createRadialGradient(x, y, 0, x, y, 4.5);
+    g.addColorStop(0, 'rgba(255,105,110,.5)');
     g.addColorStop(1, 'rgba(226,32,48,0)');
     nctx.fillStyle = g;
-    nctx.beginPath(); nctx.arc(x, y, 7, 0, 7); nctx.fill();
+    nctx.beginPath(); nctx.arc(x, y, 4.5, 0, 7); nctx.fill();
 
     p.t += p.v;
     if (p.t > 1) { p.t = 0; p.e = (Math.random() * edges.length) | 0; p.v = rnd(.004, .014); }
