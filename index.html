@@ -51,10 +51,6 @@
   #phase{bottom:28px;left:44px;font-size:8px;padding:3px 9px;
     border:1px solid rgba(42,170,124,.35);color:rgba(78,220,165,.8)}
 
-  /* ---- wordmark ---- */
-  #mark{bottom:58px;left:0;right:0;text-align:center;font-size:15px;
-    letter-spacing:1.1em;color:rgba(72,190,142,.5);text-indent:1.1em}
-
   /* ---- legend ---- */
   #legend{top:88px;left:44px;width:198px;font-size:7.5px;line-height:1.5;
     color:rgba(104,208,168,.62);text-transform:none;letter-spacing:.05em}
@@ -94,12 +90,24 @@
   @media (max-width:760px){ :root{--tzw:158px;--tzbig:14px;--tzrow:9px;--tztop:276px}
     #legend{left:16px;top:76px;width:150px} #tznow,#tz{left:16px} }
 
+  /* ---- controls ---- */
+  #panel{position:fixed;right:44px;bottom:26px;z-index:30;display:flex;
+    align-items:center;gap:16px;font-family:var(--mono);font-size:8px;
+    letter-spacing:.2em;text-transform:uppercase;color:rgba(150,162,158,.5)}
+  #colors{display:flex;gap:8px}
+  #colors i{display:block;width:11px;height:11px;border-radius:50%;cursor:pointer;
+    opacity:.4;transition:opacity .2s,transform .2s}
+  #colors i:hover{opacity:.85}
+  #colors i.on{opacity:1;transform:scale(1.4)}
+  #fs{cursor:pointer;padding:4px 10px;border:1px solid rgba(150,162,158,.26)}
+  #fs:hover{color:rgba(232,242,240,.92);border-color:rgba(200,212,208,.55)}
+  @media (max-width:760px){ #panel{right:16px;gap:10px} }
+
   #scan{position:absolute;inset:0;pointer-events:none;
     background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
   @media (max-width:640px){
     #fleet,#log,#phase{left:16px} #channels,#domain{right:16px}
     #fleet,#channels{top:32px} #log,#domain{bottom:46px} #phase{bottom:26px}
-    #mark{bottom:52px;font-size:12px}
     #topbar,#botbar{font-size:7px;padding:0 10px}
     #botbar .mid{display:none}
   }
@@ -119,7 +127,6 @@
 
   <div class="ui" id="log"></div>
   <div class="ui" id="phase">[ EXCHANGING SUMMARIES ]</div>
-  <div class="ui" id="mark">ARGONA</div>
 
   <div class="ui" id="botbar">
     <span id="bl">HALLUCINATION RATE 0.492</span>
@@ -142,6 +149,53 @@
   <div class="ui" id="tznow"><b>now showing</b><span id="tzcity">TOKYO</span><em id="tzoff">UTC+09:00</em></div>
   <div class="ui" id="tz"><b>time zone</b><div id="zones"></div></div>
 </div>
+
+<div id="panel">
+  <div id="colors"></div>
+  <div id="fs">[ full screen ]</div>
+</div>
+
+<script>
+(function () {
+  var HUES  = [0, 34, 78, 128, 168, 208, 252];
+  var stage = document.getElementById('stage');
+  var wrap  = document.getElementById('colors');
+  var fs    = document.getElementById('fs');
+
+  var pick = 0;
+  try { var v = localStorage.getItem('argona-hue');
+        if (v !== null) pick = Math.min(HUES.length - 1, Math.max(0, +v)); } catch (e) {}
+
+  wrap.innerHTML = HUES.map(function (h, i) {
+    return '<i data-i="' + i + '" style="background:hsl(' +
+           ((155 + h) % 360) + ',85%,58%)"></i>';
+  }).join('');
+
+  function apply(i) {
+    pick = i;
+    stage.style.filter = HUES[i] ? 'hue-rotate(' + HUES[i] + 'deg)' : '';
+    [].forEach.call(wrap.children, function (c, k) { c.classList.toggle('on', k === i); });
+    try { localStorage.setItem('argona-hue', i); } catch (e) {}
+  }
+  apply(pick);
+
+  wrap.addEventListener('click', function (e) {
+    var t = e.target.closest('i[data-i]');
+    if (t) apply(+t.dataset.i);
+  });
+
+  fs.addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else (document.documentElement.requestFullscreen || function () {}).call(document.documentElement);
+  });
+  document.addEventListener('fullscreenchange', function () {
+    fs.textContent = document.fullscreenElement ? '[ exit ]' : '[ full screen ]';
+  });
+  addEventListener('keydown', function (e) {
+    if (e.key === 'f' || e.key === 'F') fs.click();
+  });
+})();
+</script>
 
 <script>
 (() => {
