@@ -48,7 +48,7 @@
     border:1px solid rgba(42,170,124,.35);color:rgba(78,220,165,.8)}
 
   /* ---- wordmark ---- */
-  #mark{bottom:96px;left:0;right:0;text-align:center;font-size:15px;
+  #mark{bottom:58px;left:0;right:0;text-align:center;font-size:15px;
     letter-spacing:1.1em;color:rgba(72,190,142,.5);text-indent:1.1em}
 
   /* ---- legend ---- */
@@ -60,26 +60,30 @@
   #legend i{font-style:normal;color:rgba(82,235,175,.8);width:22px;flex:none;text-align:center}
 
   /* ---- time zone picker ---- */
-  #zones{top:238px;left:44px;width:198px;font-size:7.5px;line-height:1.5;
+  #tz{top:238px;left:44px;width:200px;font-size:7.5px;line-height:1.5;
     color:rgba(104,208,168,.5);letter-spacing:.08em;pointer-events:auto}
-  #zones b{display:block;color:rgba(72,215,160,.75);font-weight:400;
+  #tz b{display:block;color:rgba(72,215,160,.75);font-weight:400;
     letter-spacing:.2em;margin-bottom:7px}
+  #zones{max-height:46vh;overflow-y:auto;padding-right:7px}
+  #zones::-webkit-scrollbar{width:2px}
+  #zones::-webkit-scrollbar-thumb{background:rgba(72,215,160,.45)}
+  #zones::-webkit-scrollbar-track{background:rgba(72,215,160,.09)}
   #zones div{display:flex;gap:6px;padding:1.5px 0;cursor:pointer;transition:color .2s}
   #zones div:hover{color:rgba(150,255,215,.85)}
   #zones div.on{color:rgba(150,255,215,.95)}
   #zones i{font-style:normal;width:7px;flex:none;color:rgba(130,255,205,.9)}
   #zones em{font-style:normal;margin-left:auto;opacity:.5}
 
-  @media (max-width:900px){ #legend,#zones{width:168px;font-size:7px} }
-  @media (max-width:640px){ #legend{left:16px;top:76px;width:136px}
-    #zones{left:16px;top:214px;width:136px} }
+  @media (max-width:900px){ #legend,#tz{width:172px;font-size:7px} }
+  @media (max-width:640px){ #legend{left:16px;top:76px;width:140px}
+    #tz{left:16px;top:214px;width:140px} #zones{max-height:38vh} }
 
   #scan{position:absolute;inset:0;pointer-events:none;
     background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
   @media (max-width:640px){
     #fleet,#log,#phase{left:16px} #channels,#domain{right:16px}
     #fleet,#channels{top:32px} #log,#domain{bottom:46px} #phase{bottom:26px}
-    #mark{bottom:86px;font-size:12px}
+    #mark{bottom:52px;font-size:12px}
     #topbar,#botbar{font-size:7px;padding:0 10px}
     #botbar .mid{display:none}
   }
@@ -119,7 +123,7 @@
     <div><i>◷</i><span>中央の数字 ＝ 選んだ都市の現在時刻</span></div>
   </div>
 
-  <div class="ui" id="zones"></div>
+  <div class="ui" id="tz"><b>time zone</b><div id="zones"></div></div>
 </div>
 
 <script>
@@ -172,19 +176,27 @@ const packets = Array.from({ length: 16 }, () => ({
 
 const P = (n, rad) => [CX + Math.cos(n.th) * rad, CY + Math.sin(n.th) * rad];
 
-// live wall-clock time for a chosen city, wherever the viewer happens to be
+// live wall-clock time for any city, wherever the viewer happens to be
 const ZONES = [
-  ['TOKYO',       'Asia/Tokyo'],
-  ['SEOUL',       'Asia/Seoul'],
-  ['SINGAPORE',   'Asia/Singapore'],
-  ['DUBAI',       'Asia/Dubai'],
-  ['LONDON',      'Europe/London'],
-  ['PARIS',       'Europe/Paris'],
-  ['NEW YORK',    'America/New_York'],
-  ['LOS ANGELES', 'America/Los_Angeles'],
-  ['SYDNEY',      'Australia/Sydney']
+  'Pacific/Honolulu', 'America/Anchorage', 'America/Los_Angeles', 'America/Vancouver',
+  'America/Phoenix', 'America/Denver', 'America/Mexico_City', 'America/Chicago',
+  'America/Bogota', 'America/Lima', 'America/New_York', 'America/Toronto',
+  'America/Halifax', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo',
+  'Atlantic/Reykjavik', 'UTC', 'Europe/Lisbon', 'Europe/Dublin', 'Europe/London',
+  'Africa/Lagos', 'Africa/Casablanca', 'Europe/Madrid', 'Europe/Paris', 'Europe/Amsterdam',
+  'Europe/Brussels', 'Europe/Zurich', 'Europe/Berlin', 'Europe/Rome', 'Europe/Vienna',
+  'Europe/Prague', 'Europe/Warsaw', 'Europe/Stockholm', 'Europe/Oslo', 'Europe/Copenhagen',
+  'Africa/Johannesburg', 'Europe/Athens', 'Europe/Helsinki', 'Europe/Kyiv',
+  'Europe/Bucharest', 'Africa/Cairo', 'Asia/Jerusalem', 'Europe/Istanbul', 'Africa/Nairobi',
+  'Europe/Moscow', 'Asia/Riyadh', 'Asia/Baghdad', 'Asia/Tehran', 'Asia/Dubai',
+  'Asia/Baku', 'Asia/Kabul', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Kolkata',
+  'Asia/Colombo', 'Asia/Kathmandu', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Yangon',
+  'Asia/Bangkok', 'Asia/Jakarta', 'Asia/Ho_Chi_Minh', 'Asia/Singapore', 'Asia/Kuala_Lumpur',
+  'Asia/Hong_Kong', 'Asia/Taipei', 'Asia/Shanghai', 'Asia/Manila', 'Australia/Perth',
+  'Asia/Seoul', 'Asia/Tokyo', 'Australia/Adelaide', 'Australia/Brisbane',
+  'Australia/Sydney', 'Australia/Melbourne', 'Pacific/Guadalcanal', 'Pacific/Fiji',
+  'Pacific/Auckland'
 ];
-let zi = 0;
 const _tf = {};
 const timeIn = tz => (_tf[tz] || (_tf[tz] = new Intl.DateTimeFormat('en-GB',
   { timeZone: tz, hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })))
@@ -192,19 +204,36 @@ const timeIn = tz => (_tf[tz] || (_tf[tz] = new Intl.DateTimeFormat('en-GB',
 const offIn = tz => {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, timeZoneName: 'longOffset' })
     .formatToParts(new Date()).find(x => x.type === 'timeZoneName');
-  return p ? p.value.replace('GMT', 'UTC') : 'UTC';
+  return p && /\d/.test(p.value) ? p.value.replace('GMT', 'UTC') : 'UTC+00:00';
 };
+const offMin = tz => {
+  const m = offIn(tz).match(/([+-])(\d\d):(\d\d)/);
+  return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) : 0;
+};
+const zoneName = tz => tz === 'UTC' ? 'UTC'
+  : tz.split('/').pop().replace(/_/g, ' ').toUpperCase();
+
+// drop anything this browser cannot resolve, then run west to east
+const zones = ZONES.filter(tz => { try { timeIn(tz); return true; } catch (e) { return false; } })
+                   .sort((a, b) => offMin(a) - offMin(b));
+let zi = Math.max(0, zones.indexOf('Asia/Tokyo'));
 
 const zEl = document.getElementById('zones');
-zEl.innerHTML = '<b>time zone</b>' + ZONES.map(([city, tz], i) =>
+zEl.innerHTML = zones.map((tz, i) =>
   '<div data-i="' + i + '" class="' + (i === zi ? 'on' : '') + '"><i>' +
-  (i === zi ? '>' : '') + '</i><span>' + city + '</span><em>' +
+  (i === zi ? '>' : '') + '</i><span>' + zoneName(tz) + '</span><em>' +
   offIn(tz).replace('UTC', '') + '</em></div>').join('');
+const rows = () => zEl.querySelectorAll('div[data-i]');
+const centre = () => {
+  const r = rows()[zi];
+  if (r) zEl.scrollTop = r.offsetTop - zEl.clientHeight / 2 + r.offsetHeight / 2;
+};
+centre();
 zEl.addEventListener('click', e => {
   const row = e.target.closest('div[data-i]');
   if (!row) return;
   zi = +row.dataset.i;
-  zEl.querySelectorAll('div[data-i]').forEach((d, i) => {
+  rows().forEach((d, i) => {
     d.classList.toggle('on', i === zi);
     d.querySelector('i').textContent = i === zi ? '>' : '';
   });
@@ -218,8 +247,8 @@ function resize() {
   nctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   uctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   CX = W / 2;
-  CY = H * .455;
-  R  = Math.min(W * .30, H * .355);
+  CY = H * .465;
+  R  = Math.min(W * .32, H * .36);
   nctx.fillStyle = '#000705'; nctx.fillRect(0, 0, W, H);
 }
 addEventListener('resize', resize); resize();
@@ -284,14 +313,14 @@ function drawUI() {
   uctx.lineWidth = 1;
   uctx.beginPath(); uctx.arc(CX, CY, R * 1.012, 0, 7); uctx.stroke();
 
-  const fs = Math.max(5.2, R * .0175);
+  const fs = Math.max(6.4, R * .0205);
   uctx.font = fs + 'px ' + getComputedStyle(document.body).fontFamily.replace(/^/, '') || 'monospace';
   uctx.font = fs + 'px ui-monospace, Menlo, Consolas, monospace';
 
   for (const n of nodes) {
     const flick = .55 + .45 * Math.sin(t * 1.6 + n.seed);
     const [x, y]   = P(n, R);
-    const [x2, y2] = P(n, R * 1.055);
+    const [x2, y2] = P(n, R * 1.062);
 
     // spoke
     uctx.strokeStyle = 'rgba(58,210,146,' + (.18 + flick * .3).toFixed(3) + ')';
@@ -312,7 +341,7 @@ function drawUI() {
     // radial label
     const left = Math.cos(n.th) < 0;
     uctx.save();
-    uctx.translate(...P(n, R * 1.075));
+    uctx.translate(...P(n, R * 1.088));
     uctx.rotate(n.th + (left ? Math.PI : 0));
     uctx.textAlign = left ? 'right' : 'left';
     uctx.textBaseline = 'middle';
@@ -327,16 +356,16 @@ function drawUI() {
   uctx.textAlign = 'center'; uctx.textBaseline = 'alphabetic';
   uctx.fillStyle = 'rgba(70,205,155,.72)';
   uctx.font = Math.max(6, R * .026) + 'px ui-monospace, Menlo, monospace';
-  uctx.fillText(ZONES[zi][0].split('').join(' ') + '   L O C A L   T I M E', CX, CY - R * .055);
+  uctx.fillText(zoneName(zones[zi]).split('').join(' ') + '   L O C A L   T I M E', CX, CY - R * .055);
 
   uctx.fillStyle = 'rgba(150,255,215,.95)';
   uctx.font = Math.max(20, R * .105) + 'px ui-monospace, Menlo, monospace';
-  uctx.fillText(timeIn(ZONES[zi][1]), CX, CY + R * .06);
+  uctx.fillText(timeIn(zones[zi]), CX, CY + R * .06);
 
   uctx.fillStyle = 'rgba(50,190,140,.4)';
   uctx.font = Math.max(5.5, R * .019) + 'px ui-monospace, Menlo, monospace';
-  uctx.fillText((ZONES[zi][1].replace('/', ' / ').replace(/_/g, ' ') + '   ' +
-    offIn(ZONES[zi][1])).toLowerCase(), CX, CY + R * .105);
+  uctx.fillText((zones[zi].replace('/', ' / ').replace(/_/g, ' ') + '   ' +
+    offIn(zones[zi])).toLowerCase(), CX, CY + R * .105);
 }
 
 /* ------------------------------------------------------------------ chrome */
