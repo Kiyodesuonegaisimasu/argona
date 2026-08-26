@@ -16,6 +16,10 @@
     --red-dim:rgba(60,200,150,.55);
     --red-faint:rgba(48,180,132,.32);
     --mono:"SF Mono",ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
+    --tzw:300px;
+    --tzbig:26px;
+    --tzrow:15px;
+    --tztop:330px;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;background:#000;overflow:hidden}
@@ -59,24 +63,36 @@
   #legend div{display:flex;gap:7px;margin-bottom:5px}
   #legend i{font-style:normal;color:rgba(82,235,175,.8);width:22px;flex:none;text-align:center}
 
+  /* ---- now showing ---- */
+  #tznow{top:230px;left:44px;width:var(--tzw);letter-spacing:.06em}
+  #tznow b{display:block;font-size:9px;font-weight:400;letter-spacing:.26em;
+    color:rgba(72,215,160,.55);margin-bottom:7px}
+  #tznow span{display:block;font-size:var(--tzbig);line-height:1.08;letter-spacing:.09em;
+    color:rgba(150,255,215,.95)}
+  #tznow em{display:block;font-style:normal;font-size:10px;letter-spacing:.2em;
+    color:rgba(104,208,168,.6);margin-top:6px}
+
   /* ---- time zone picker ---- */
-  #tz{top:238px;left:44px;width:200px;font-size:7.5px;line-height:1.5;
-    color:rgba(104,208,168,.5);letter-spacing:.08em;pointer-events:auto}
-  #tz b{display:block;color:rgba(72,215,160,.75);font-weight:400;
-    letter-spacing:.2em;margin-bottom:7px}
-  #zones{max-height:46vh;overflow-y:auto;padding-right:7px}
-  #zones::-webkit-scrollbar{width:2px}
+  #tz{top:var(--tztop);left:44px;bottom:104px;width:var(--tzw);
+    font-size:var(--tzrow);line-height:1.5;display:flex;flex-direction:column;
+    color:rgba(104,208,168,.5);letter-spacing:.06em;pointer-events:auto}
+  #tz b{display:block;font-size:9px;color:rgba(72,215,160,.55);font-weight:400;
+    letter-spacing:.26em;margin-bottom:9px}
+  #zones{flex:1;min-height:0;overflow-y:auto;padding-right:10px}
+  #zones::-webkit-scrollbar{width:3px}
   #zones::-webkit-scrollbar-thumb{background:rgba(72,215,160,.45)}
   #zones::-webkit-scrollbar-track{background:rgba(72,215,160,.09)}
-  #zones div{display:flex;gap:6px;padding:1.5px 0;cursor:pointer;transition:color .2s}
+  #zones div{display:flex;gap:9px;padding:2px 0;cursor:pointer;transition:color .2s}
   #zones div:hover{color:rgba(150,255,215,.85)}
   #zones div.on{color:rgba(150,255,215,.95)}
-  #zones i{font-style:normal;width:7px;flex:none;color:rgba(130,255,205,.9)}
+  #zones i{font-style:normal;width:11px;flex:none;color:rgba(130,255,205,.9)}
   #zones em{font-style:normal;margin-left:auto;opacity:.5}
 
-  @media (max-width:900px){ #legend,#tz{width:172px;font-size:7px} }
-  @media (max-width:640px){ #legend{left:16px;top:76px;width:140px}
-    #tz{left:16px;top:214px;width:140px} #zones{max-height:38vh} }
+  @media (max-width:1400px){ :root{--tzw:236px;--tzbig:20px;--tzrow:12px;--tztop:306px} }
+  @media (max-width:1100px){ :root{--tzw:196px;--tzbig:17px;--tzrow:10px;--tztop:294px}
+    #legend{width:180px} }
+  @media (max-width:760px){ :root{--tzw:158px;--tzbig:14px;--tzrow:9px;--tztop:276px}
+    #legend{left:16px;top:76px;width:150px} #tznow,#tz{left:16px} }
 
   #scan{position:absolute;inset:0;pointer-events:none;
     background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
@@ -123,6 +139,7 @@
     <div><i>◷</i><span>中央の数字 ＝ 選んだ都市の現在時刻</span></div>
   </div>
 
+  <div class="ui" id="tznow"><b>now showing</b><span id="tzcity">TOKYO</span><em id="tzoff">UTC+09:00</em></div>
   <div class="ui" id="tz"><b>time zone</b><div id="zones"></div></div>
 </div>
 
@@ -213,9 +230,9 @@ const offMin = tz => {
 const zoneName = tz => tz === 'UTC' ? 'UTC'
   : tz.split('/').pop().replace(/_/g, ' ').toUpperCase();
 
-// drop anything this browser cannot resolve, then run west to east
+// drop anything this browser cannot resolve, then sort the names a to z
 const zones = ZONES.filter(tz => { try { timeIn(tz); return true; } catch (e) { return false; } })
-                   .sort((a, b) => offMin(a) - offMin(b));
+                   .sort((a, b) => zoneName(a).localeCompare(zoneName(b)));
 let zi = Math.max(0, zones.indexOf('Asia/Tokyo'));
 
 const zEl = document.getElementById('zones');
@@ -228,6 +245,13 @@ const centre = () => {
   const r = rows()[zi];
   if (r) zEl.scrollTop = r.offsetTop - zEl.clientHeight / 2 + r.offsetHeight / 2;
 };
+const nameEl = document.getElementById('tzcity');
+const offEl  = document.getElementById('tzoff');
+const sync = () => {
+  nameEl.textContent = zoneName(zones[zi]);
+  offEl.textContent  = offIn(zones[zi]);
+};
+sync();
 centre();
 zEl.addEventListener('click', e => {
   const row = e.target.closest('div[data-i]');
@@ -237,6 +261,7 @@ zEl.addEventListener('click', e => {
     d.classList.toggle('on', i === zi);
     d.querySelector('i').textContent = i === zi ? '>' : '';
   });
+  sync();
 });
 
 /* ------------------------------------------------------------------ layout */
