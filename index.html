@@ -1,20 +1,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050103">
+<meta name="theme-color" content="#000705">
 <meta name="description" content="CONTEXT x DRIFT - every agent individually fine.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CONTEXT x DRIFT / ARGONA">
 <meta property="og:description" content="72 agents. 720 channels. Every agent individually fine.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%23e2202f' stroke-width='2'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%2320e68e' stroke-width='2'/></svg>">
 <title>CONTEXT × DRIFT — ARGONA</title>
 <style>
   :root{
-    --bg:#050103;
-    --red:#e2202f;
-    --red-hi:#ff6b6b;
-    --red-dim:rgba(200,60,66,.55);
-    --red-faint:rgba(180,50,56,.32);
+    --bg:#000705;
+    --red:#1fe68e;
+    --red-hi:#7dffc6;
+    --red-dim:rgba(60,200,150,.55);
+    --red-faint:rgba(48,180,132,.32);
     --mono:"SF Mono",ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
   }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -25,14 +25,14 @@
 
   /* ---- top / bottom rails ---- */
   #topbar,#botbar{left:0;right:0;height:22px;display:flex;align-items:center;
-    justify-content:space-between;padding:0 18px;font-size:9px;color:rgba(200,70,76,.7)}
-  #topbar{top:0;border-bottom:1px solid rgba(160,40,46,.22)}
-  #botbar{bottom:0;border-top:1px solid rgba(160,40,46,.22)}
-  #botbar .mid{color:rgba(190,70,76,.5)}
+    justify-content:space-between;padding:0 18px;font-size:9px;color:rgba(64,200,150,.7)}
+  #topbar{top:0;border-bottom:1px solid rgba(38,160,116,.22)}
+  #botbar{bottom:0;border-top:1px solid rgba(38,160,116,.22)}
+  #botbar .mid{color:rgba(62,190,142,.5)}
 
   /* ---- corner blocks ---- */
   .block{font-size:8px;line-height:1.65;color:var(--red-faint)}
-  .block b{display:block;color:rgba(215,80,86,.75);font-weight:400;letter-spacing:.2em;margin-bottom:3px}
+  .block b{display:block;color:rgba(72,215,160,.75);font-weight:400;letter-spacing:.2em;margin-bottom:3px}
   #fleet{top:40px;left:44px}
   #channels{top:40px;right:44px;text-align:right}
   #domain{bottom:52px;right:44px;text-align:right}
@@ -40,48 +40,27 @@
   /* ---- log ---- */
   #log{bottom:52px;left:44px;font-size:8px;line-height:1.85;
        color:var(--red-faint);text-transform:none;letter-spacing:.06em;white-space:pre}
-  #log .k{color:rgba(210,75,80,.7)}
+  #log .k{color:rgba(68,210,155,.7)}
   #log .hi{color:var(--red-hi)}
 
   /* ---- phase chip ---- */
   #phase{bottom:28px;left:44px;font-size:8px;padding:3px 9px;
-    border:1px solid rgba(170,45,50,.35);color:rgba(220,85,90,.8)}
+    border:1px solid rgba(42,170,124,.35);color:rgba(78,220,165,.8)}
 
   /* ---- wordmark ---- */
   #mark{bottom:96px;left:0;right:0;text-align:center;font-size:15px;
-    letter-spacing:1.1em;color:rgba(190,80,86,.5);text-indent:1.1em}
+    letter-spacing:1.1em;color:rgba(72,190,142,.5);text-indent:1.1em}
 
   /* ---- legend ---- */
   #legend{top:88px;left:44px;width:198px;font-size:7.5px;line-height:1.5;
-    color:rgba(208,114,118,.62);text-transform:none;letter-spacing:.05em}
-  #legend b{display:block;color:rgba(215,80,86,.75);font-weight:400;
+    color:rgba(104,208,168,.62);text-transform:none;letter-spacing:.05em}
+  #legend b{display:block;color:rgba(72,215,160,.75);font-weight:400;
     letter-spacing:.2em;margin-bottom:7px;text-transform:uppercase}
   #legend div{display:flex;gap:7px;margin-bottom:5px}
-  #legend i{font-style:normal;color:rgba(235,90,96,.8);width:22px;flex:none;text-align:center}
-
-  /* ---- intro ---- */
-  #intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;
-    justify-content:center;background:rgba(4,0,2,.76);cursor:pointer;
-    transition:opacity 1s ease}
-  #intro.gone{opacity:0;pointer-events:none}
-  #card{max-width:432px;margin:0 24px;padding:26px 28px 20px;
-    border:1px solid rgba(170,45,50,.42);background:rgba(8,1,4,.88);
-    font-size:11px;line-height:1.95;color:rgba(212,148,150,.92);letter-spacing:.03em}
-  #card h1{font-size:11px;font-weight:400;letter-spacing:.42em;margin-bottom:15px;
-    color:rgba(255,90,96,.95);text-transform:uppercase}
-  #card p{margin-bottom:10px}
-  #card .em{color:rgba(255,112,118,.95)}
-  #card .go{margin-top:15px;padding-top:12px;border-top:1px solid rgba(170,45,50,.25);
-    font-size:8px;letter-spacing:.24em;color:rgba(210,80,86,.7);text-transform:uppercase}
-
-  /* ---- help chip ---- */
-  #help{bottom:26px;right:44px;font-size:8px;padding:3px 9px;cursor:pointer;
-    pointer-events:auto;border:1px solid rgba(170,45,50,.3);color:rgba(200,70,76,.6)}
-  #help:hover{color:rgba(255,110,116,.95);border-color:rgba(220,70,76,.6)}
+  #legend i{font-style:normal;color:rgba(82,235,175,.8);width:22px;flex:none;text-align:center}
 
   @media (max-width:900px){ #legend{width:160px;font-size:7px} }
-  @media (max-width:640px){ #legend{left:16px;top:76px;width:132px} #help{right:16px}
-    #card{font-size:10px;padding:20px 20px 16px} }
+  @media (max-width:640px){ #legend{left:16px;top:76px;width:132px} }
 
   #scan{position:absolute;inset:0;pointer-events:none;
     background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
@@ -125,38 +104,9 @@
     <div><i>✦</i><span>走る光 ＝ 伝播中の信念</span></div>
     <div><i>◎</i><span>白い輪 ＝ ハブ（情報が集中する個体）</span></div>
     <div><i>▲</i><span>DRIFT / STALE ＝ 文脈がずれた個体</span></div>
-    <div><i>0.5</i><span>中央の数値 ＝ 文脈ダイバージェンス<br>0 ＝ 全員が一致 ／ 1 ＝ 全員がバラバラ</span></div>
-  </div>
-
-  <div class="ui" id="help">[ ? ]</div>
-
-  <div id="intro">
-    <div id="card">
-      <h1>Context × Drift</h1>
-      <p>72体のAIエージェントが、720本のチャンネルで互いに要約を渡し合っています。</p>
-      <p><span class="em">そのうち1体だけが、わずかに間違った前提を持っています。</span></p>
-      <p>誰も嘘はつきません。一人ひとりは最後まで正常に動きます。それでもその誤りは要約に乗り、群れ全体へ静かに広がっていきます。</p>
-      <p>中央の数値は、群れの文脈がどれだけ食い違っているか。<span class="em">0 なら全員が同じ現実を見ています。</span></p>
-      <div class="go">クリックで観測をはじめる</div>
-    </div>
+    <div><i>◷</i><span>中央の数字 ＝ 日本標準時（実時刻・JST）</span></div>
   </div>
 </div>
-
-<script>
-(function () {
-  var intro = document.getElementById('intro');
-  var help  = document.getElementById('help');
-  var timer = setTimeout(function () { intro.classList.add('gone'); }, 14000);
-  function hide() { clearTimeout(timer); intro.classList.add('gone'); }
-  function show() {
-    clearTimeout(timer);
-    intro.classList.remove('gone');
-    timer = setTimeout(function () { intro.classList.add('gone'); }, 14000);
-  }
-  intro.addEventListener('click', hide);
-  help.addEventListener('click', function (e) { e.stopPropagation(); show(); });
-})();
-</script>
 
 <script>
 (() => {
@@ -208,6 +158,11 @@ const packets = Array.from({ length: 16 }, () => ({
 
 const P = (n, rad) => [CX + Math.cos(n.th) * rad, CY + Math.sin(n.th) * rad];
 
+// live Japan Standard Time, regardless of where the viewer is
+const JST = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour12: false,
+  hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const jstNow = () => JST.format(new Date());
+
 /* ------------------------------------------------------------------ layout */
 function resize() {
   DPR = Math.min(devicePixelRatio || 1, 2);
@@ -218,7 +173,7 @@ function resize() {
   CX = W / 2;
   CY = H * .455;
   R  = Math.min(W * .30, H * .355);
-  nctx.fillStyle = '#050103'; nctx.fillRect(0, 0, W, H);
+  nctx.fillStyle = '#000705'; nctx.fillRect(0, 0, W, H);
 }
 addEventListener('resize', resize); resize();
 
@@ -228,7 +183,7 @@ let frame = 235, t = 0, score = 0.492;
 function drawNetwork() {
   // trail decay — the web is *accumulated*, not drawn whole each frame
   nctx.globalCompositeOperation = 'source-over';
-  nctx.fillStyle = 'rgba(5,1,3,0.075)';
+  nctx.fillStyle = 'rgba(0,7,5,0.075)';
   nctx.fillRect(0, 0, W, H);
 
   nctx.globalCompositeOperation = 'lighter';
@@ -245,7 +200,7 @@ function drawNetwork() {
     const puls = .5 + .5 * Math.sin(t * e.sp + e.ph);
     const a = (.035 + e.w * .13) * (.45 + puls * .75);
 
-    nctx.strokeStyle = 'rgba(226,32,48,' + a.toFixed(3) + ')';
+    nctx.strokeStyle = 'rgba(32,226,140,' + a.toFixed(3) + ')';
     nctx.beginPath();
     nctx.moveTo(ax, ay);
     nctx.quadraticCurveTo(cx, cy, bx, by);
@@ -263,8 +218,8 @@ function drawNetwork() {
     const y = iu * iu * ay + 2 * iu * u * cy + u * u * by;
 
     const g = nctx.createRadialGradient(x, y, 0, x, y, 4.5);
-    g.addColorStop(0, 'rgba(255,105,110,.5)');
-    g.addColorStop(1, 'rgba(226,32,48,0)');
+    g.addColorStop(0, 'rgba(150,255,215,.55)');
+    g.addColorStop(1, 'rgba(32,226,140,0)');
     nctx.fillStyle = g;
     nctx.beginPath(); nctx.arc(x, y, 4.5, 0, 7); nctx.fill();
 
@@ -278,7 +233,7 @@ function drawUI() {
   uctx.clearRect(0, 0, W, H);
 
   // rim
-  uctx.strokeStyle = 'rgba(190,50,58,.28)';
+  uctx.strokeStyle = 'rgba(48,190,132,.28)';
   uctx.lineWidth = 1;
   uctx.beginPath(); uctx.arc(CX, CY, R * 1.012, 0, 7); uctx.stroke();
 
@@ -292,18 +247,18 @@ function drawUI() {
     const [x2, y2] = P(n, R * 1.055);
 
     // spoke
-    uctx.strokeStyle = 'rgba(210,60,66,' + (.18 + flick * .3).toFixed(3) + ')';
+    uctx.strokeStyle = 'rgba(58,210,146,' + (.18 + flick * .3).toFixed(3) + ')';
     uctx.beginPath(); uctx.moveTo(x, y); uctx.lineTo(x2, y2); uctx.stroke();
 
     // node dot
     const bright = n.state !== 'SYNC';
     uctx.fillStyle = bright
-      ? 'rgba(255,120,120,' + (.7 + flick * .3).toFixed(2) + ')'
-      : 'rgba(230,60,70,' + (.45 + flick * .45).toFixed(2) + ')';
+      ? 'rgba(140,255,210,' + (.7 + flick * .3).toFixed(2) + ')'
+      : 'rgba(58,230,155,' + (.45 + flick * .45).toFixed(2) + ')';
     uctx.beginPath(); uctx.arc(x, y, bright ? 2.6 : 1.9, 0, 7); uctx.fill();
 
     if (n.hub) {                                   // ringed hub
-      uctx.strokeStyle = 'rgba(255,110,110,' + (.25 + flick * .35).toFixed(2) + ')';
+      uctx.strokeStyle = 'rgba(130,255,205,' + (.25 + flick * .35).toFixed(2) + ')';
       uctx.beginPath(); uctx.arc(x, y, 5.2, 0, 7); uctx.stroke();
     }
 
@@ -315,25 +270,25 @@ function drawUI() {
     uctx.textAlign = left ? 'right' : 'left';
     uctx.textBaseline = 'middle';
     uctx.fillStyle = bright
-      ? 'rgba(255,120,120,.92)'
-      : 'rgba(198,62,70,' + (.3 + flick * .28).toFixed(2) + ')';
+      ? 'rgba(140,255,210,.92)'
+      : 'rgba(62,198,142,' + (.3 + flick * .28).toFixed(2) + ')';
     uctx.fillText(n.label + ' ' + n.state, 0, 0);
     uctx.restore();
   }
 
   // centre readout
   uctx.textAlign = 'center'; uctx.textBaseline = 'alphabetic';
-  uctx.fillStyle = 'rgba(205,80,86,.72)';
+  uctx.fillStyle = 'rgba(70,205,155,.72)';
   uctx.font = Math.max(6, R * .026) + 'px ui-monospace, Menlo, monospace';
-  uctx.fillText('C O N T E X T   D I V E R G E N C E   S C O R E', CX, CY - R * .055);
+  uctx.fillText('J A P A N   S T A N D A R D   T I M E', CX, CY - R * .055);
 
-  uctx.fillStyle = 'rgba(255,86,92,.95)';
-  uctx.font = Math.max(20, R * .115) + 'px ui-monospace, Menlo, monospace';
-  uctx.fillText(score.toFixed(3), CX, CY + R * .06);
+  uctx.fillStyle = 'rgba(150,255,215,.95)';
+  uctx.font = Math.max(20, R * .105) + 'px ui-monospace, Menlo, monospace';
+  uctx.fillText(jstNow(), CX, CY + R * .06);
 
-  uctx.fillStyle = 'rgba(190,60,66,.4)';
+  uctx.fillStyle = 'rgba(50,190,140,.4)';
   uctx.font = Math.max(5.5, R * .019) + 'px ui-monospace, Menlo, monospace';
-  uctx.fillText('# bits  awaiting  reconcile', CX, CY + R * .105);
+  uctx.fillText('asia / tokyo   utc+09:00', CX, CY + R * .105);
 }
 
 /* ------------------------------------------------------------------ chrome */
